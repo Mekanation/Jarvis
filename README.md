@@ -72,6 +72,18 @@ This project is developed with building on Windows using Visual Studio in mind, 
 
 - Added a Dear ImGui based configuration menu, toggleable via the `F8` key.
 
+- Added a plugin loader. Plugins are `.dll` files that extend the game through Jarvis without replacing it.
+  
+  - To install a plugin, put its `.dll` file in a folder named `JarvisPlugins` next to `dinput8.dll`. Create the folder if it does not exist.
+  
+  - The `Plugins` tab of the `F8` menu lists every plugin that was found, and why a plugin was not loaded if it was not.
+  
+  - Plugins are code that runs inside the game. Only install plugins from sources you trust.
+  
+  - Plugins can be switched off with the new `-noplugins` launch argument.
+  
+  - To write a plugin, see `include/JarvisPlugin.h` for the interface and `examples/ExamplePlugin` for a minimal example. The interface is plain C, so plugins do not have to be built with the same compiler as Jarvis.
+
 ## Bug Fixes
 
 - Fixed the crash on exit issue affecting pre-BUE versions of the game.

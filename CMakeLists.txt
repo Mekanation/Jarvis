@@ -7,6 +7,7 @@ set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/imgui" CACHE PATH "Dear Im
 set(MINHOOK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/minhook" CACHE PATH "MinHook checkout")
 
 set(GAME_VERSION "0" CACHE STRING "Target game version")
+option(JARVIS_BUILD_EXAMPLES "Build the example plugin" OFF)
 
 # Version header generation on build
 add_custom_target(update_version
@@ -41,6 +42,7 @@ add_library(jarvis SHARED
   src/GUI/Tabs/Game.cpp
   src/GUI/Tabs/GameDatabase.cpp
   src/GUI/Tabs/Logging.cpp
+  src/GUI/Tabs/Plugins.cpp
   src/GUI/Tabs/XmlConfig.cpp
   src/Hooks/Hooks.cpp
   src/Hooks/HookUtils.cpp
@@ -55,6 +57,7 @@ add_library(jarvis SHARED
   src/Systems/DataValidation.cpp
   src/Systems/GFxOverrideManager.cpp
   src/Systems/JarvisConfig.cpp
+  src/Systems/PluginManager.cpp
   ${IMGUI_DIR}/imgui.cpp
   ${IMGUI_DIR}/imgui_draw.cpp
   ${IMGUI_DIR}/imgui_tables.cpp
@@ -69,6 +72,7 @@ set_target_properties(jarvis PROPERTIES OUTPUT_NAME dinput8 PREFIX "")
 add_dependencies(jarvis update_version)
 
 target_include_directories(jarvis PRIVATE
+  include
   src
   ${CMAKE_BINARY_DIR}/generated
   ${IMGUI_DIR}
@@ -91,3 +95,16 @@ target_link_libraries(jarvis PRIVATE
   gdi32
   minhook
 )
+
+# Example plugin: a DLL that goes into the JarvisPlugins folder next to dinput8.dll.
+if(JARVIS_BUILD_EXAMPLES)
+  add_library(example_plugin SHARED
+    examples/ExamplePlugin/ExamplePlugin.cpp
+  )
+
+  set_target_properties(example_plugin PROPERTIES OUTPUT_NAME ExamplePlugin PREFIX "")
+
+  target_include_directories(example_plugin PRIVATE
+    include
+  )
+endif()

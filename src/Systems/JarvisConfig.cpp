@@ -9,6 +9,7 @@ JarvisConfig::JarvisConfig() :
     m_gameVersion("unknown"),
     m_isPatchPakEnabled(false),
     m_patchPakName(""),
+    m_arePluginsEnabled(true),
     m_isDevModeEnabled(false)
 {
 }
@@ -20,6 +21,8 @@ void JarvisConfig::UpdateFromCommandLine(const Gazillion::CommandLineArgs& comma
         m_patchPakName = commandLine.GetOption("patchpak=", "patch.sip");
 
     m_isDevModeEnabled = commandLine.ContainsOption("devmode");
+
+    m_arePluginsEnabled = !commandLine.ContainsOption("noplugins");
 }
 
 }  // namespace Jarvis

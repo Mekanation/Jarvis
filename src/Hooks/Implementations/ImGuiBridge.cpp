@@ -6,6 +6,8 @@
 #include "imgui_impl_dx9.h"
 #include "imgui_impl_win32.h"
 
+#include "Systems/PluginManager.h"
+
 extern IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(HWND, UINT, WPARAM, LPARAM);
 
 namespace Jarvis::ImGuiBridge
@@ -72,6 +74,11 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         if (consume)
             return msg == WM_SETCURSOR ? TRUE : 0;
     }
+
+    // Plugins see whatever the menu did not consume.
+    int64_t pluginResult = 0;
+    if (PluginManager::Instance().OnWindowMessage(hwnd, msg, wParam, lParam, pluginResult))
+        return static_cast<LRESULT>(pluginResult);
 
     return CallWindowProcW(s_originalProc, hwnd, msg, wParam, lParam);
 }

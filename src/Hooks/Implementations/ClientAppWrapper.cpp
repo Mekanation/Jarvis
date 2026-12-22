@@ -10,6 +10,7 @@
 #include "Systems/DataValidation.h"
 #include "Systems/GFxOverrideManager.h"
 #include "Systems/JarvisConfig.h"
+#include "Systems/PluginManager.h"
 
 namespace Jarvis::ClientAppWrapper
 {
@@ -49,6 +50,9 @@ bool __fastcall Initialize(Gazillion::ClientApp* clientApp, const Gazillion::Cli
 {
     JarvisConfig::Instance().UpdateFromCommandLine(settings->args);
 
+    // Plugins are loaded before the client initializes, so that they can hook the initialization itself.
+    PluginManager::Instance().LoadPlugins();
+
     bool result = g_InitializeOriginal(clientApp, settings);
 
     UpdateDataValidationString(clientApp->m_clientAppSettingsPostCoreInit);
@@ -56,17 +60,23 @@ bool __fastcall Initialize(Gazillion::ClientApp* clientApp, const Gazillion::Cli
 
     Gazillion::Tracing::OutputToLog(TRACE_LEVEL_INFORMATION, "[Jarvis]", TRACE_FLAG_CORE, "ClientAppWrapper initialized");
 
+    PluginManager::Instance().OnGameInitialized();
+
     return result;
 }
 
 void __fastcall Shutdown(Gazillion::ClientApp* clientApp)
 {
+    PluginManager::Instance().OnShutdown();
+
     g_ShutdownOriginal(clientApp);
 }
 
 void __fastcall Tick(Gazillion::ClientApp* clientApp, float delta)
 {
     g_TickOriginal(clientApp, delta);
+
+    PluginManager::Instance().OnTick(delta);
 }
 
 Gazillion::SiteConfig::SiteConfigErrorCode __fastcall GetSiteConfigFromWeb(Gazillion::SiteConfig* siteConfig)

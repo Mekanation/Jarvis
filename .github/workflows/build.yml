@@ -1,0 +1,42 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (1.${{ matrix.version }})
+    runs-on: windows-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [48, 52, 53]
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      # The default generator on the runner is its newest Visual Studio.
+      - name: Configure
+        run: cmake -S . -B build -A x64 -DGAME_VERSION=${{ matrix.version }} -DJARVIS_BUILD_EXAMPLES=ON
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Collect
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/JarvisPlugins | Out-Null
+          Copy-Item build/Release/dinput8.dll dist/
+          Copy-Item build/Release/ExamplePlugin.dll dist/JarvisPlugins/
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: jarvis-v${{ matrix.version }}
+          path: dist

@@ -15,6 +15,7 @@ GUI_TAB_DECLARE(Dashboard)
 GUI_TAB_DECLARE(Game)
 GUI_TAB_DECLARE(GameDatabase)
 GUI_TAB_DECLARE(Logging)
+GUI_TAB_DECLARE(Plugins)
 GUI_TAB_DECLARE(XmlConfig)
 
 void Initialize()
@@ -23,6 +24,7 @@ void Initialize()
     gui.ClearTabs();
 
     GUI_TAB_REGISTER(Dashboard)
+    GUI_TAB_REGISTER(Plugins)
     GUI_TAB_REGISTER_DEV(Logging)
     GUI_TAB_REGISTER_DEV(XmlConfig)
     GUI_TAB_REGISTER_DEV(Core)

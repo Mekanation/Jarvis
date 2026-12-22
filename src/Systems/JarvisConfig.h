@@ -30,6 +30,8 @@ public:
     inline bool IsPatchPakEnabled() const { return m_isPatchPakEnabled; }
     inline const char* GetPatchPakName() const { return m_patchPakName.c_str(); }
 
+    inline bool ArePluginsEnabled() const { return m_arePluginsEnabled; }
+
 private:
     JarvisConfig();
 
@@ -37,6 +39,7 @@ private:
     bool m_isDevModeEnabled;
     bool m_isPatchPakEnabled;
     std::string m_patchPakName;
+    bool m_arePluginsEnabled;
 };
 
 }  // namespace Jarvis
